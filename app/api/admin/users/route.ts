@@ -1,0 +1,1 @@
+import { prisma } from '@/lib/prisma';export async function GET(){return Response.json(await prisma.user.findMany({include:{portfolio:true},take:100}))}export async function POST(req:Request){const {userId}=await req.json();return Response.json(await prisma.portfolio.update({where:{userId},data:{cash:100000,realizedPnl:0,dailyPnl:0}}))}
