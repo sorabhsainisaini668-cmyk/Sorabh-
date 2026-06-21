@@ -1,0 +1,2 @@
+import { PrismaClient } from '@prisma/client';const prisma=new PrismaClient();
+async function main(){const stocks=[['RELIANCE','Reliance Industries','Energy',2850],['TCS','Tata Consultancy Services','IT',3900],['INFY','Infosys','IT',1550],['HDFCBANK','HDFC Bank','Banking',1660],['ICICIBANK','ICICI Bank','Banking',1120],['TATAMOTORS','Tata Motors','Auto',980]];for(const[symbol,name,sector,lastPrice]of stocks)await prisma.stock.upsert({where:{symbol},update:{lastPrice:+lastPrice},create:{symbol,name,sector,lastPrice:+lastPrice}})}main().finally(()=>prisma.$disconnect());

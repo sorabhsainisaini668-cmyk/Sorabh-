@@ -1,0 +1,17 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum OrderSide { BUY SELL }
+enum OrderType { MARKET LIMIT }
+enum OrderStatus { OPEN FILLED CANCELLED REJECTED }
+model User { id String @id @default(cuid()) name String? email String? @unique emailVerified DateTime? image String? passwordHash String? role String @default("TRADER") accounts Account[] sessions Session[] portfolio Portfolio? orders Order[] trades Trade[] watchlist Watchlist[] createdAt DateTime @default(now()) }
+model Account { id String @id @default(cuid()) userId String type String provider String providerAccountId String refresh_token String? access_token String? expires_at Int? token_type String? scope String? id_token String? session_state String? user User @relation(fields:[userId],references:[id],onDelete:Cascade) @@unique([provider,providerAccountId]) }
+model Session { id String @id @default(cuid()) sessionToken String @unique userId String expires DateTime user User @relation(fields:[userId],references:[id],onDelete:Cascade) }
+model VerificationToken { identifier String token String @unique expires DateTime @@unique([identifier,token]) }
+model Portfolio { id String @id @default(cuid()) userId String @unique cash Decimal @default(100000) realizedPnl Decimal @default(0) dailyPnl Decimal @default(0) user User @relation(fields:[userId],references:[id],onDelete:Cascade) positions Position[] createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Position { id String @id @default(cuid()) portfolioId String stockId String quantity Int avgPrice Decimal realizedPnl Decimal @default(0) portfolio Portfolio @relation(fields:[portfolioId],references:[id],onDelete:Cascade) stock Stock @relation(fields:[stockId],references:[id]) @@unique([portfolioId,stockId]) }
+model Order { id String @id @default(cuid()) userId String stockId String side OrderSide type OrderType status OrderStatus @default(OPEN) quantity Int limitPrice Decimal? fillPrice Decimal? user User @relation(fields:[userId],references:[id]) stock Stock @relation(fields:[stockId],references:[id]) trade Trade? createdAt DateTime @default(now()) updatedAt DateTime @updatedAt }
+model Trade { id String @id @default(cuid()) userId String orderId String @unique stockId String side OrderSide quantity Int price Decimal value Decimal user User @relation(fields:[userId],references:[id]) order Order @relation(fields:[orderId],references:[id]) stock Stock @relation(fields:[stockId],references:[id]) createdAt DateTime @default(now()) }
+model Watchlist { id String @id @default(cuid()) userId String stockId String user User @relation(fields:[userId],references:[id],onDelete:Cascade) stock Stock @relation(fields:[stockId],references:[id]) @@unique([userId,stockId]) }
+model Stock { id String @id @default(cuid()) symbol String @unique name String sector String exchange String @default("NSE") lastPrice Decimal @default(100) orders Order[] trades Trade[] positions Position[] watchlists Watchlist[] candles Candle[] }
+model Candle { id String @id @default(cuid()) stockId String timeframe String time DateTime open Decimal high Decimal low Decimal close Decimal volume Int stock Stock @relation(fields:[stockId],references:[id]) @@index([stockId,timeframe,time]) }
+model Leaderboard { id String @id @default(cuid()) userId String @unique displayName String portfolioValue Decimal weeklyReturn Decimal rank Int updatedAt DateTime @updatedAt }

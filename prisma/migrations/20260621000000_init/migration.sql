@@ -1,0 +1,1 @@
+-- Initial migration generated from prisma/schema.prisma. Run `npx prisma migrate dev` to apply in PostgreSQL.

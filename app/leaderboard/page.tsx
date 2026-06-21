@@ -1,0 +1,1 @@
+import { Card } from '@/components/ui/card';export default async function Leaderboard(){return <Card><h1 className="text-3xl font-bold">Leaderboard</h1><ol className="mt-6 space-y-3"><li className="rounded-xl border border-border p-4">Rankings are generated from live portfolio values via <code>/api/leaderboard</code>.</li></ol></Card>}
